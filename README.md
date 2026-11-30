@@ -19,7 +19,7 @@
 
 **Phi (φ)** is a compiler optimization backend written in Rust, developed as part of my journey into compiler construction and optimization.
 
-Inspired by [CS 6120: Advanced Compilers — The Self-Guided Online Course](https://www.cs.cornell.edu/courses/cs6120/) from Cornell University, Phi explores how compilers analyze programs, reason about control flow, and transform code to improve its efficiency.
+Inspired by [CS 6120: Advanced Compilers — The Self-Guided Online Course]([https://www.cs.cornell.edu/courses/cs6120/](https://www.cs.cornell.edu/courses/cs6120/2025fa/self-guided/)) from Cornell University, Phi explores how compilers analyze programs, reason about control flow, and transform code to improve its efficiency.
 
 The project uses **[Bril](https://capra.cs.cornell.edu/bril/)** (Big Red Intermediate Language) as its intermediate representation (IR).
 
