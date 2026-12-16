@@ -9,44 +9,38 @@ use crate::{
 
 #[derive(Debug)]
 pub struct DominanceFrontier {
-    sets: Vec<IndexSet<BlockId>>,
+    frontiers: Vec<IndexSet<BlockId>>,
 }
 
 impl DominanceFrontier {
     pub fn compute<G: Graph>(graph: &G, doms: &Dominators) -> Self {
-        let mut sets = vec![IndexSet::new(); graph.num_blocks()];
+        let mut frontiers = vec![IndexSet::new(); graph.num_blocks()];
 
-        for &b in doms.reverse_postorder() {
-            let predecessors: Vec<_> = graph
-                .predecessors(b)
+        for &block in doms.reverse_postorder() {
+            let predecessors: IndexSet<_> = graph
+                .predecessors(block)
                 .filter(|&p| doms.is_reachable(p))
                 .collect();
 
-            if predecessors.len() < 2 {
-                continue;
-            }
+            for mut runner in predecessors {
+                while Some(runner) != doms.idom(block) {
+                    frontiers[runner.index()].insert(block);
 
-            let stop = doms.idom(b);
-            for p in predecessors {
-                let mut runner = p;
+                    let Some(parent) = doms.idom(runner) else {
+                        break;
+                    };
 
-                while Some(runner) != stop {
-                    sets[runner.index()].insert(b);
-
-                    match doms.idom(runner) {
-                        Some(r) => runner = r,
-                        None => break,
-                    }
+                    runner = parent;
                 }
             }
         }
 
-        Self { sets }
+        Self { frontiers }
     }
 
     #[must_use]
     pub fn of(&self, b: BlockId) -> &IndexSet<BlockId> {
-        &self.sets[b.index()]
+        &self.frontiers[b.index()]
     }
 
     /// Returns a displayable representation of the dominance frontiers.
