@@ -10,8 +10,8 @@ pub struct DominatorTree {
 }
 
 impl DominatorTree {
-    pub fn compute<G: Graph>(graph: &G, doms: &Dominators) -> Self {
-        let mut children = vec![Vec::new(); graph.num_blocks()];
+    pub fn compute(doms: &Dominators) -> Self {
+        let mut children = vec![Vec::new(); doms.get_idoms().len()];
 
         for &b in doms.reverse_postorder() {
             if let Some(parent) = doms.idom(b) {
