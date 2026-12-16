@@ -1,3 +1,5 @@
+//! Elements and values stored inside dataflow domains.
+
 mod constant;
 mod definition;
 mod expression;

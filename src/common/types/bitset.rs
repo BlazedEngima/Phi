@@ -1,3 +1,5 @@
+//! A fixed-size bitset used as a keep/delete mask for instructions.
+
 /// Bitset struct
 pub struct BitSet {
     words: Vec<u64>,

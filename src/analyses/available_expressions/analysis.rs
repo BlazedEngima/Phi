@@ -1,3 +1,5 @@
+//! Transfer function and instruction handling for this analysis.
+
 use bril_rs::{Instruction, ValueOps};
 
 use crate::{

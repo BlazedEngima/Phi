@@ -1,3 +1,6 @@
+//! [`Definition`]: a variable assignment identified by block and instruction
+//! index.
+
 use std::fmt::{Debug, Display, Formatter, Result};
 
 use crate::{analyses::core::DataFlowElement, ir::BlockId};

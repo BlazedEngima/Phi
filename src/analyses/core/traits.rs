@@ -1,3 +1,6 @@
+//! Traits that define a dataflow analysis: elements, values, domains,
+//! directions and the analysis itself.
+
 use std::{
     fmt::{Debug, Display},
     hash::Hash,

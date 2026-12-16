@@ -1,3 +1,8 @@
+//! Construction of a [`ProgramCFG`] from a [`bril_rs::Program`].
+//!
+//! Splits instruction streams into basic blocks at labels and at
+//! `jmp`/`br`/`ret`, then wires successor and predecessor edges.
+
 use crate::ir::{BasicBlock, BlockId, FunctionCFG, Label, ProgramCFG};
 use ahash::HashMap;
 use bril_rs::{Code, EffectOps, Instruction, Program};

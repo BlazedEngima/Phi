@@ -1,3 +1,11 @@
+//! The generic dataflow framework.
+//!
+//! - [`DataFlowDomain`]: the lattice element and its `merge` operator.
+//! - [`DataFlowAnalysisTrait`]: `init` and the block transfer function.
+//! - [`DataFlowDirection`]: [`Forward`] and [`Backward`] edge handling.
+//! - [`WorkList`]: the fixed-point solver.
+//! - [`DataFlowResult`]: the per-block IN/OUT facts.
+
 pub mod domain;
 pub mod elements;
 

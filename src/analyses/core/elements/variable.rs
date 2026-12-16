@@ -1,3 +1,5 @@
+//! [`Variable`]: a named variable as a dataflow element.
+
 use std::{
     borrow::Borrow,
     fmt::{Debug, Display, Formatter, Result},

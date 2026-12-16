@@ -1,3 +1,6 @@
+//! [`SymbolicExpression`] and [`ExpressionOperand`] for available
+//! expressions.
+
 use std::fmt::{Debug, Display, Formatter, Result};
 
 use crate::{

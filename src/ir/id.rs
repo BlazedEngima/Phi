@@ -1,3 +1,5 @@
+//! [`BlockId`], a typed index into a function's block vector.
+
 use std::{
     fmt::{Display, Formatter, Result},
     ops::{Add, AddAssign, Deref, DerefMut, Sub},

@@ -1,3 +1,6 @@
+//! [`DataFlowMap`]: an insertion-ordered map for domains that attach a value
+//! to each key, such as constant propagation.
+
 use std::{
     fmt::{Debug, Display, Formatter, Result},
     ops::{Deref, DerefMut},

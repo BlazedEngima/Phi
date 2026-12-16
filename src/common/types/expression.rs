@@ -1,3 +1,8 @@
+//! A generic `op(args...)` expression, parameterised over its operand type.
+//!
+//! LVN instantiates it with value numbers, and available expressions
+//! instantiates it with variable or constant operands.
+
 use std::fmt::{Display, Formatter, Result};
 
 use bril_rs::ValueOps;

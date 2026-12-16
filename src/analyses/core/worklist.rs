@@ -1,3 +1,8 @@
+//! The iterative worklist solver.
+//!
+//! Blocks are re-queued whenever the fact they propagate changes, until a
+//! fixed point is reached.
+
 use std::{collections::VecDeque, fmt::Display};
 
 use ahash::HashSet;

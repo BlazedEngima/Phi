@@ -1,3 +1,5 @@
+//! [`BasicBlock`]: a straight-line instruction sequence plus its CFG edges.
+
 use ahash::HashSet;
 use bril_rs::Instruction;
 use std::fmt::{Debug, Display, Formatter, Result};

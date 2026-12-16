@@ -1,3 +1,6 @@
+//! [`ConstantState`]: the three-level constant propagation lattice
+//! (`Undefined`, `Constant`, `Overdefined`).
+
 use std::fmt::{Debug, Display, Formatter, Result};
 
 use crate::{analyses::core::DataFlowValue, common::types::ConstantValue};

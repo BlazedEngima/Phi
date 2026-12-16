@@ -1,3 +1,5 @@
+//! Small value types shared across analyses and transformations.
+
 mod bitset;
 mod constant;
 mod expression;

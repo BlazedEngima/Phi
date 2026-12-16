@@ -1,3 +1,6 @@
+//! Parses `-m` into [`Modules`], supporting compact (`ltc`) and
+//! comma-separated (`lvn,tdce,aexpr`) forms.
+
 use std::str::FromStr;
 
 use crate::analyses::{

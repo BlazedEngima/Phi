@@ -1,3 +1,5 @@
+//! [`ProgramCFG`]: all functions of a program as CFGs.
+
 use bril_rs::Program;
 
 use std::fmt::{Debug, Display, Formatter, Result};
