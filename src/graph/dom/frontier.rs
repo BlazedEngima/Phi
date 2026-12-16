@@ -7,6 +7,7 @@ use crate::{
     ir::{BlockId, Graph},
 };
 
+#[derive(Debug)]
 pub struct DominanceFrontier {
     sets: Vec<IndexSet<BlockId>>,
 }

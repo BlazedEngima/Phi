@@ -7,6 +7,7 @@ use crate::{
     ir::{BlockId, Graph},
 };
 
+#[derive(Debug)]
 pub struct Dominators {
     entry: BlockId,
     doms: IndexMap<BlockId, IndexSet<BlockId>>,
