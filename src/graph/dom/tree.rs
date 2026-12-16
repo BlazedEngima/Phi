@@ -5,6 +5,7 @@ use crate::{
     ir::{BlockId, Graph},
 };
 
+#[derive(Debug)]
 pub struct DominatorTree {
     children: Vec<Vec<BlockId>>,
 }
