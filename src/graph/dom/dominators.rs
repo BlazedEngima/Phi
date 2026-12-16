@@ -186,7 +186,6 @@ impl Dominators {
         BlockSetsDisplay {
             graph,
             blocks: self.reverse_postorder(),
-            field: "dominators",
             get_members: |block| {
                 self.dominators(block)
                     .expect("block in reverse postorder position must be reachable")

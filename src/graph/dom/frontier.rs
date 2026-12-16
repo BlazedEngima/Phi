@@ -61,7 +61,6 @@ impl DominanceFrontier {
         BlockSetsDisplay {
             graph,
             blocks: dominators.reverse_postorder(),
-            field: "frontier",
             get_members: |block| self.of(block).iter().copied().collect(),
         }
     }
