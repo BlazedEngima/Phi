@@ -9,6 +9,7 @@ pub struct Dominators {
     entry: BlockId,
     doms: IndexMap<BlockId, IndexSet<BlockId>>,
     idoms: Vec<Option<BlockId>>, // None = unreachable; idom[entry] == Some(entry) internally
+    rpo: Vec<BlockId>,
 }
 
 impl Dominators {
@@ -19,7 +20,12 @@ impl Dominators {
         let idoms = Self::compute_idoms(graph, &rpo, entry);
         let doms = Self::compute_doms(&rpo, entry, &idoms);
 
-        Self { entry, doms, idoms }
+        Self {
+            entry,
+            doms,
+            idoms,
+            rpo,
+        }
     }
 
     /// Computes the idoms using the Cooper-Harvey-Kennedy algorithm.
@@ -135,6 +141,10 @@ impl Dominators {
     #[must_use]
     pub fn get_idoms(&self) -> &[Option<BlockId>] {
         &self.idoms
+    }
+
+    pub fn reverse_postorder(&self) -> &[BlockId] {
+        &self.rpo
     }
 
     #[must_use]
