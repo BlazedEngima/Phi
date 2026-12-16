@@ -25,14 +25,14 @@ impl AvailableExpressionsAnalysis {
 
     fn get_expression(instr: &Instruction) -> Option<SymbolicExpression> {
         match instr {
-            Instruction::Value { op, args, .. } if Self::is_pure_operation(op) => {
+            Instruction::Value { op, args, .. } if Self::is_pure_operation(*op) => {
                 let mut args: Vec<ExpressionOperand> = args
                     .iter()
                     .map(|arg| Self::get_expression_operand(arg))
                     .collect();
 
                 // Normalize commutative operations.
-                if Self::is_commutative(op) {
+                if Self::is_commutative(*op) {
                     args.sort_unstable();
                 }
 
@@ -56,7 +56,7 @@ impl AvailableExpressionsAnalysis {
         }
     }
 
-    const fn is_pure_operation(op: &ValueOps) -> bool {
+    const fn is_pure_operation(op: ValueOps) -> bool {
         matches!(
             op,
             ValueOps::Add
@@ -93,7 +93,7 @@ impl AvailableExpressionsAnalysis {
         )
     }
 
-    const fn is_commutative(op: &ValueOps) -> bool {
+    const fn is_commutative(op: ValueOps) -> bool {
         matches!(
             op,
             ValueOps::Add
