@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use crate::ir::{BlockId, Graph};
 
 /// Standard DFS algorithm
+#[allow(unused)]
 pub fn preorder<G: Graph>(graph: &G) -> Vec<BlockId> {
     let mut visited = HashSet::new();
     let mut res = Vec::with_capacity(graph.num_blocks());
@@ -67,6 +68,7 @@ pub fn postorder<G: Graph>(graph: &G) -> Vec<BlockId> {
 }
 
 /// Returns all blocks reachable from the graph entry.
+#[allow(unused)]
 pub fn reachable<G: Graph>(graph: &G) -> HashSet<BlockId> {
     preorder(graph).into_iter().collect()
 }
