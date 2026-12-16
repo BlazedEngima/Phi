@@ -10,6 +10,7 @@ pub struct DominatorTree {
 }
 
 impl DominatorTree {
+    #[must_use]
     pub fn compute(doms: &Dominators) -> Self {
         let mut children = vec![Vec::new(); doms.get_idoms().len()];
 
