@@ -30,9 +30,6 @@ impl DominatorTree {
     }
 
     /// Returns a displayable representation of the dominator tree.
-    ///
-    /// Blocks are printed in reverse postorder, with their children
-    /// listed alphabetically.
     pub fn display<'a, G: Graph>(
         &'a self,
         graph: &'a G,

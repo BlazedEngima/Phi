@@ -174,9 +174,6 @@ impl Dominators {
 
     /// Returns a displayable representation of the dominator sets.
     ///
-    /// Blocks are printed in reverse postorder, with their dominators
-    /// listed alphabetically.
-    ///
     /// # Panics
     ///
     /// Panics if a block in reverse postorder does not have a corresponding
