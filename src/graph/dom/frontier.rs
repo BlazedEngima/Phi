@@ -1,7 +1,9 @@
+use std::fmt::Display;
+
 use indexmap::IndexSet;
 
 use crate::{
-    graph::Dominators,
+    graph::{Dominators, dom::BlockSetsDisplay},
     ir::{BlockId, Graph},
 };
 
@@ -44,5 +46,22 @@ impl DominanceFrontier {
     #[must_use]
     pub fn of(&self, b: BlockId) -> &IndexSet<BlockId> {
         &self.sets[b.index()]
+    }
+
+    /// Returns a displayable representation of the dominance frontiers.
+    ///
+    /// Blocks are printed in reverse postorder, with their frontier
+    /// members listed alphabetically.
+    pub fn display<'a, G: Graph>(
+        &'a self,
+        graph: &'a G,
+        dominators: &'a Dominators,
+    ) -> impl Display + 'a {
+        BlockSetsDisplay {
+            graph,
+            blocks: dominators.reverse_postorder(),
+            field: "frontier",
+            get_members: |block| self.of(block).iter().copied().collect(),
+        }
     }
 }

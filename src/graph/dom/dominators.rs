@@ -1,7 +1,9 @@
+use std::fmt::Display;
+
 use indexmap::{IndexMap, IndexSet};
 
 use crate::{
-    graph::algorithms::reverse_postorder,
+    graph::{algorithms::reverse_postorder, dom::BlockSetsDisplay},
     ir::{BlockId, Graph},
 };
 
@@ -167,5 +169,30 @@ impl Dominators {
     #[must_use]
     pub fn dominates(&self, a: BlockId, b: BlockId) -> bool {
         self.dominators_of(b).any(|d| d == a)
+    }
+
+    /// Returns a displayable representation of the dominator sets.
+    ///
+    /// Blocks are printed in reverse postorder, with their dominators
+    /// listed alphabetically.
+    ///
+    /// # Panics
+    ///
+    /// Panics if a block in reverse postorder does not have a corresponding
+    /// dominator set. This should never happen because reverse postorder
+    /// contains only reachable blocks.
+    pub fn display<'a, G: Graph>(&'a self, graph: &'a G) -> impl Display + 'a {
+        BlockSetsDisplay {
+            graph,
+            blocks: self.reverse_postorder(),
+            field: "dominators",
+            get_members: |block| {
+                self.dominators(block)
+                    .expect("block in reverse postorder position must be reachable")
+                    .iter()
+                    .copied()
+                    .collect()
+            },
+        }
     }
 }
