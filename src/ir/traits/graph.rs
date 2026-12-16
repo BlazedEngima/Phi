@@ -3,8 +3,12 @@ use crate::ir::BlockId;
 pub trait Graph {
     fn entry(&self) -> BlockId;
     fn num_blocks(&self) -> usize;
-    fn successors(&self, b: BlockId) -> impl Iterator<Item = BlockId>;
-    fn predecessors(&self, b: BlockId) -> impl Iterator<Item = BlockId>;
+    fn successors(&self, b: BlockId) -> impl DoubleEndedIterator<Item = BlockId>;
+    fn predecessors(&self, b: BlockId) -> impl DoubleEndedIterator<Item = BlockId>;
+
+    fn is_empty(&self) -> bool {
+        self.num_blocks() == 0
+    }
 
     fn label(&self, _b: BlockId) -> Option<&str> {
         None
