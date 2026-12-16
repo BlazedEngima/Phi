@@ -64,7 +64,7 @@ impl WorkList {
             let output_changed = D::update_facts(&mut result, block_id, source, target);
 
             if output_changed {
-                for &successor in block.get_successors() {
+                for &successor in D::targets(block) {
                     if queued.insert(successor) {
                         worklist.push_back(successor);
                     }
