@@ -6,7 +6,6 @@ use std::{
 
 use argh::FromArgs;
 use bril_compiler::{
-    graph::DomPass,
     ir::CFGBuilder,
     parser::Modules,
     transformations::{DeadCodeElimination, LocalValueNumbering},
@@ -72,9 +71,10 @@ fn main() -> Result<(), Whatever> {
         return Ok(());
     }
 
-    // Domination
-    if opts.modules.dom {
-        DomPass::run(&cfg);
+    // Domination Pass
+    if let Some(dom) = opts.modules.dom {
+        dom.run(&cfg);
+        return Ok(());
     }
 
     let optimized_program: Program = cfg.into();
