@@ -247,11 +247,11 @@ impl Graph for FunctionCFG {
         self.len()
     }
 
-    fn successors(&self, b: BlockId) -> impl Iterator<Item = BlockId> {
+    fn successors(&self, b: BlockId) -> impl DoubleEndedIterator<Item = BlockId> {
         self.blocks[b.index()].get_successors().iter().copied()
     }
 
-    fn predecessors(&self, b: BlockId) -> impl Iterator<Item = BlockId> {
+    fn predecessors(&self, b: BlockId) -> impl DoubleEndedIterator<Item = BlockId> {
         self.blocks[b.index()].get_predecessors().iter().copied()
     }
 
