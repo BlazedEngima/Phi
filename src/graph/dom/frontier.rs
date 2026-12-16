@@ -50,9 +50,6 @@ impl DominanceFrontier {
     }
 
     /// Returns a displayable representation of the dominance frontiers.
-    ///
-    /// Blocks are printed in reverse postorder, with their frontier
-    /// members listed alphabetically.
     pub fn display<'a, G: Graph>(
         &'a self,
         graph: &'a G,

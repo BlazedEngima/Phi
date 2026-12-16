@@ -15,12 +15,10 @@ where
 {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         for &block in self.blocks {
-            let mut names: Vec<String> = (self.get_members)(block)
+            let names: Vec<String> = (self.get_members)(block)
                 .into_iter()
                 .map(|member| self.graph.name(member))
                 .collect();
-
-            names.sort_unstable();
 
             writeln!(f, "{}:", self.graph.name(block))?;
 
