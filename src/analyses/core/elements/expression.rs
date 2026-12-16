@@ -29,6 +29,7 @@ pub struct SymbolicExpression {
 }
 
 impl SymbolicExpression {
+    #[must_use]
     pub fn uses(&self, variable: &Variable) -> bool {
         self.expr.args.iter().any(|operand| {
             matches!(
