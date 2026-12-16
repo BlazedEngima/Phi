@@ -1,0 +1,13 @@
+entry:
+  loop
+loop:
+  exit, body
+exit:
+  ∅
+body:
+  then, endif
+then:
+  ∅
+endif:
+  ∅
+

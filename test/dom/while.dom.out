@@ -1,0 +1,7 @@
+while.cond:
+  while.cond
+while.body:
+  while.body, while.cond
+while.finish:
+  while.finish, while.cond
+
