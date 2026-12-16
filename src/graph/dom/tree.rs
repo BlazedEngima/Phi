@@ -1,5 +1,7 @@
+use std::fmt::Display;
+
 use crate::{
-    graph::Dominators,
+    graph::{Dominators, dom::BlockSetsDisplay},
     ir::{BlockId, Graph},
 };
 
@@ -23,5 +25,22 @@ impl DominatorTree {
     #[must_use]
     pub fn children(&self, b: BlockId) -> &[BlockId] {
         &self.children[b.index()]
+    }
+
+    /// Returns a displayable representation of the dominator tree.
+    ///
+    /// Blocks are printed in reverse postorder, with their children
+    /// listed alphabetically.
+    pub fn display<'a, G: Graph>(
+        &'a self,
+        graph: &'a G,
+        dominators: &'a Dominators,
+    ) -> impl Display + 'a {
+        BlockSetsDisplay {
+            graph,
+            blocks: dominators.reverse_postorder(),
+            field: "children",
+            get_members: |block| self.children(block).to_vec(),
+        }
     }
 }
