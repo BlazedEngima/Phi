@@ -1,3 +1,9 @@
+//! [`Forward`] and [`Backward`] marker types implementing
+//! [`DataFlowDirection`].
+//!
+//! A direction decides which neighbours feed a block, which facts are read,
+//! and which of IN/OUT is the computed side.
+
 use crate::{
     analyses::core::{DataFlowDirection, DataFlowDomain, DataFlowResult},
     ir::{BasicBlock, BlockId},

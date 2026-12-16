@@ -1,3 +1,5 @@
+//! [`DataFlowSet`]: an insertion-ordered set for set-valued domains.
+
 use std::{
     fmt::{Debug, Display, Formatter, Result},
     ops::{Deref, DerefMut},

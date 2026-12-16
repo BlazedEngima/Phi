@@ -1,3 +1,5 @@
+//! [`Label`], the source name and position attached to a block.
+
 use bril_rs::Position;
 use std::{
     fmt::{Debug, Display, Formatter, Result},

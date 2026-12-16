@@ -1,3 +1,13 @@
+//! A compiler optimization backend for [Bril](https://capra.cs.cornell.edu/bril/).
+//!
+//! The crate is layered, and each layer depends only on the ones before it:
+//!
+//! - [`common`]: shared value types and pure operations (constants, folding, bitsets).
+//! - [`ir`]: the control-flow graph representation and its construction.
+//! - [`analyses`]: dataflow analyses built on a generic worklist framework.
+//! - [`transformations`]: passes that rewrite the CFG (LVN, TDCE).
+//! - [`parser`]: command-line module selection.
+
 pub mod analyses;
 pub mod common;
 pub mod ir;

@@ -1,3 +1,9 @@
+//! Compile-time evaluation of Bril operations.
+//!
+//! Used by both constant propagation and local value numbering so the two
+//! agree on semantics (wrapping integer arithmetic, no folding of division
+//! by zero).
+
 use bril_rs::ValueOps;
 
 use crate::common::types::{ConstantType, ConstantValue, ExtractConstant};

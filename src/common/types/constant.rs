@@ -1,3 +1,8 @@
+//! Hashable, orderable representations of Bril constants.
+//!
+//! Floats are stored as raw bits so [`ConstantType`] can implement `Eq` and
+//! `Hash`, which makes it usable as a map key.
+
 use std::fmt::{Debug, Display, Formatter, Result};
 
 use bril_rs::Type;

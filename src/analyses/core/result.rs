@@ -1,3 +1,6 @@
+//! [`DataFlowResult`]: IN and OUT facts indexed by block, with printing
+//! helpers that use block labels where available.
+
 use std::fmt::{Display, Formatter, Result};
 
 use crate::ir::FunctionCFG;

@@ -1,3 +1,5 @@
+//! The domain type and its merge operator for this analysis.
+
 use std::fmt::{Debug, Display, Formatter, Result};
 
 use crate::analyses::core::{DataFlowDomain, domain::DataFlowSet, elements::SymbolicExpression};

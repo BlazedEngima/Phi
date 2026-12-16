@@ -1,3 +1,5 @@
+//! The TDCE driver: applies per-block elimination across every function.
+
 use ahash::HashSet;
 
 use crate::ir::{FunctionCFG, ProgramCFG};

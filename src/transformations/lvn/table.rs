@@ -1,3 +1,6 @@
+//! [`LVNTable`]: the bidirectional maps between variables, value numbers,
+//! expressions and constants.
+
 use ahash::HashMap;
 use indexmap::IndexSet;
 

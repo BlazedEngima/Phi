@@ -1,3 +1,8 @@
+//! [`FunctionCFG`]: the blocks, labels and edges of a single function.
+//!
+//! Also provides the conversion back to [`bril_rs::Function`] and a
+//! Graphviz rendering for debugging.
+
 use bril_rs::{Argument, Code, Function, Instruction, Position, Type};
 
 use ahash::HashMap;

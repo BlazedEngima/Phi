@@ -1,3 +1,6 @@
+//! The LVN driver: walks each block and rewrites instructions using an
+//! [`LVNTable`].
+
 use bril_rs::{ConstOps, Instruction, Literal, Position, ValueOps};
 
 use crate::{

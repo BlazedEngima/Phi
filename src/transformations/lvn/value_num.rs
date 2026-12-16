@@ -1,3 +1,5 @@
+//! [`ValueNumber`]: a typed, opaque identifier for a computed value.
+
 use std::{
     fmt::{Display, Formatter, Result},
     ops::{Add, AddAssign, Deref, DerefMut, Sub},

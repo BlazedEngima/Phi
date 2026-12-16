@@ -1,3 +1,9 @@
+//! Dataflow analyses and the pass enum used to select and run them.
+//!
+//! Each analysis is a small type implementing
+//! [`core::DataFlowAnalysisTrait`] over a domain. The solving logic lives
+//! in [`core`].
+
 mod available_expressions;
 mod constant_propagation;
 pub mod core;
