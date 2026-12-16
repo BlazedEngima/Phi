@@ -5,7 +5,6 @@ use crate::ir::{BlockId, Graph};
 pub(super) struct BlockSetsDisplay<'a, G, F> {
     pub graph: &'a G,
     pub blocks: &'a [BlockId],
-    pub field: &'static str,
     pub get_members: F,
 }
 
@@ -26,9 +25,9 @@ where
             writeln!(f, "{}:", self.graph.name(block))?;
 
             if names.is_empty() {
-                writeln!(f, "  {}: ∅", self.field)?;
+                writeln!(f, "  ∅")?;
             } else {
-                writeln!(f, "  {}: {}", self.field, names.join(", "))?;
+                writeln!(f, "  {}", names.join(", "))?;
             }
         }
 

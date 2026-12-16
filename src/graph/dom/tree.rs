@@ -41,7 +41,6 @@ impl DominatorTree {
         BlockSetsDisplay {
             graph,
             blocks: dominators.reverse_postorder(),
-            field: "children",
             get_members: |block| self.children(block).to_vec(),
         }
     }
