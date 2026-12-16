@@ -14,7 +14,7 @@ pub trait Graph {
         None
     }
 
-    fn block_name(&self, b: BlockId) -> String {
+    fn name(&self, b: BlockId) -> String {
         self.label(b)
             .map_or_else(|| format!("BB{b}"), str::to_owned)
     }
