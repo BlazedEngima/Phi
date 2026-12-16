@@ -11,10 +11,9 @@ impl DominatorTree {
     pub fn compute<G: Graph>(graph: &G, doms: &Dominators) -> Self {
         let mut children = vec![Vec::new(); graph.num_blocks()];
 
-        for (idx, parent) in doms.get_idoms().iter().enumerate() {
-            if let Some(parent) = parent {
-                let child = BlockId(idx);
-                children[parent.index()].push(child);
+        for &b in doms.reverse_postorder() {
+            if let Some(parent) = doms.idom(b) {
+                children[parent.index()].push(b);
             }
         }
 
