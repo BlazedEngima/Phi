@@ -11,4 +11,4 @@
 mod algorithms;
 mod dom;
 
-pub use dom::{DominanceFrontier, DominatorTree, Dominators};
+pub use dom::{DomPass, DominanceFrontier, DominatorTree, Dominators};
