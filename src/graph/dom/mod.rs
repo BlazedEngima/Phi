@@ -8,29 +8,36 @@ use format::BlockSetsDisplay;
 pub use frontier::DominanceFrontier;
 pub use tree::DominatorTree;
 
-use crate::ir::{Graph, ProgramCFG};
+use crate::ir::ProgramCFG;
 
-pub struct DomPass;
+#[derive(Debug, Clone, Copy)]
+pub enum DomPass {
+    Dominators,
+    DominatorTree,
+    DominanceFrontier,
+}
 
 impl DomPass {
-    pub fn run(cfg: &ProgramCFG) {
-        for func in cfg.get_functions() {
-            Self::execute(func);
+    pub fn run(&self, cfg: &ProgramCFG) {
+        for graph in cfg.get_functions() {
+            match self {
+                Self::Dominators => {
+                    let dominators = Dominators::compute(graph);
+                    println!("{}", dominators.display(graph));
+                }
+                Self::DominatorTree => {
+                    let dominators = Dominators::compute(graph);
+                    let tree = DominatorTree::compute(&dominators);
+
+                    println!("{}", tree.display(graph, &dominators));
+                }
+                Self::DominanceFrontier => {
+                    let dominators = Dominators::compute(graph);
+                    let frontier = DominanceFrontier::compute(graph, &dominators);
+
+                    println!("{}", frontier.display(graph, &dominators));
+                }
+            }
         }
-    }
-
-    fn execute<G: Graph>(graph: &G) {
-        let dominators = Dominators::compute(graph);
-        let tree = DominatorTree::compute(&dominators);
-        let frontier = DominanceFrontier::compute(graph, &dominators);
-
-        println!("Dominators:");
-        print!("{}", dominators.display(graph));
-
-        println!("\nDominator Tree:");
-        print!("{}", tree.display(graph, &dominators));
-
-        println!("\nDominance Frontier:");
-        print!("{}", frontier.display(graph, &dominators));
     }
 }

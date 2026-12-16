@@ -3,9 +3,12 @@
 
 use std::str::FromStr;
 
-use crate::analyses::{
-    AvailableExpressionsAnalysis, ConstantPropagationAnalysis, DFAPass, DefinedVariablesAnalysis,
-    LiveVariablesAnalysis, ReachingDefinitionsAnalysis,
+use crate::{
+    analyses::{
+        AvailableExpressionsAnalysis, ConstantPropagationAnalysis, DFAPass,
+        DefinedVariablesAnalysis, LiveVariablesAnalysis, ReachingDefinitionsAnalysis,
+    },
+    graph::DomPass,
 };
 
 #[derive(Debug, Default)]
@@ -14,7 +17,7 @@ pub struct Modules {
     pub tdce: bool,
     pub lvn: bool,
     pub dfa: Option<DFAPass>,
-    pub dom: bool,
+    pub dom: Option<DomPass>,
 }
 
 // Convert module arguments into active flags.
@@ -28,13 +31,12 @@ impl FromStr for Modules {
         let mut modules = Self::default();
 
         // Handle compact short forms.
-        if !s.contains(',') && s.chars().all(|ch| matches!(ch, 'c' | 't' | 'l' | 'd')) {
+        if !s.contains(',') && s.chars().all(|ch| matches!(ch, 'c' | 't' | 'l')) {
             for ch in s.chars() {
                 match ch {
                     'c' => modules.dump_cfg = true,
                     't' => modules.tdce = true,
                     'l' => modules.lvn = true,
-                    'd' => modules.dom = true,
                     _ => unreachable!(),
                 }
             }
@@ -48,7 +50,6 @@ impl FromStr for Modules {
                 "c" | "cfg" => modules.dump_cfg = true,
                 "t" | "tdce" => modules.tdce = true,
                 "l" | "lvn" => modules.lvn = true,
-                "d" | "dom" => modules.dom = true,
 
                 "reaching" | "dfa:reaching" | "dfa:reaching-definitions" => {
                     if modules.dfa.is_some() {
@@ -94,6 +95,30 @@ impl FromStr for Modules {
                     modules.dfa = Some(DFAPass::AvailableExpressions(
                         AvailableExpressionsAnalysis::new(),
                     ));
+                }
+
+                "dom:dominators" | "dom" | "dom:dom" => {
+                    if modules.dom.is_some() {
+                        return Err("Only one dominator analysis can be specified.".into());
+                    }
+
+                    modules.dom = Some(DomPass::Dominators);
+                }
+
+                "dom:tree" | "dom-tree" | "dom:dominator-tree" => {
+                    if modules.dom.is_some() {
+                        return Err("Only one dominator analysis can be specified.".into());
+                    }
+
+                    modules.dom = Some(DomPass::DominatorTree);
+                }
+
+                "dom:frontier" | "dom-frontier" | "dom:dominance-frontier" => {
+                    if modules.dom.is_some() {
+                        return Err("Only one dominator analysis can be specified.".into());
+                    }
+
+                    modules.dom = Some(DomPass::DominanceFrontier);
                 }
 
                 unknown => {
