@@ -11,4 +11,4 @@
 mod algorithms;
 mod dom;
 
-pub use dom::Dominators;
+pub use dom::{DominatorTree, Dominators};
