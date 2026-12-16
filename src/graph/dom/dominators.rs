@@ -143,6 +143,7 @@ impl Dominators {
         &self.idoms
     }
 
+    #[must_use]
     pub fn reverse_postorder(&self) -> &[BlockId] {
         &self.rpo
     }
