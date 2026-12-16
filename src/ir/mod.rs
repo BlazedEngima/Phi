@@ -10,6 +10,7 @@ mod function;
 mod id;
 mod label;
 mod program;
+mod traits;
 
 pub use block::BasicBlock;
 pub use builder::CFGBuilder;
@@ -17,3 +18,4 @@ pub use function::FunctionCFG;
 pub use id::BlockId;
 pub use label::Label;
 pub use program::ProgramCFG;
+pub(crate) use traits::Graph;

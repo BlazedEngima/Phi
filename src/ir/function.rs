@@ -8,7 +8,7 @@ use bril_rs::{Argument, Code, Function, Instruction, Position, Type};
 use ahash::HashMap;
 use std::fmt::{Debug, Display, Formatter, Result};
 
-use crate::ir::{BasicBlock, BlockId, Label};
+use crate::ir::{BasicBlock, BlockId, Graph, Label};
 
 #[derive(Default, Clone)]
 pub struct FunctionCFG {
@@ -235,5 +235,27 @@ impl From<FunctionCFG> for Function {
             pos: cfg.pos,
             return_type: cfg.return_type,
         }
+    }
+}
+
+impl Graph for FunctionCFG {
+    fn entry(&self) -> BlockId {
+        BlockId(0)
+    }
+
+    fn num_blocks(&self) -> usize {
+        self.len()
+    }
+
+    fn successors(&self, b: BlockId) -> impl Iterator<Item = BlockId> {
+        self.blocks[b.index()].get_successors().iter().copied()
+    }
+
+    fn predecessors(&self, b: BlockId) -> impl Iterator<Item = BlockId> {
+        self.blocks[b.index()].get_predecessors().iter().copied()
+    }
+
+    fn label(&self, b: BlockId) -> Option<&str> {
+        self.get_label(&b).map(|l| l.name.as_str())
     }
 }
