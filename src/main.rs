@@ -6,8 +6,10 @@ use std::{
 
 use argh::FromArgs;
 use bril_compiler::{
-    ir::CFGBuilder, parser::Modules, transformations::DeadCodeElimination,
-    transformations::LocalValueNumbering,
+    graph::DomPass,
+    ir::CFGBuilder,
+    parser::Modules,
+    transformations::{DeadCodeElimination, LocalValueNumbering},
 };
 use bril_rs::{Program, load_program_from_read};
 use snafu::{ResultExt, Whatever};
@@ -68,6 +70,11 @@ fn main() -> Result<(), Whatever> {
     if let Some(analysis) = opts.modules.dfa {
         analysis.run(&cfg);
         return Ok(());
+    }
+
+    // Domination
+    if opts.modules.dom {
+        DomPass::run(&cfg);
     }
 
     let optimized_program: Program = cfg.into();

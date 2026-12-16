@@ -14,6 +14,7 @@ pub struct Modules {
     pub tdce: bool,
     pub lvn: bool,
     pub dfa: Option<DFAPass>,
+    pub dom: bool,
 }
 
 // Convert module arguments into active flags.
@@ -27,12 +28,13 @@ impl FromStr for Modules {
         let mut modules = Self::default();
 
         // Handle compact short forms.
-        if !s.contains(',') && s.chars().all(|ch| matches!(ch, 'c' | 't' | 'l')) {
+        if !s.contains(',') && s.chars().all(|ch| matches!(ch, 'c' | 't' | 'l' | 'd')) {
             for ch in s.chars() {
                 match ch {
                     'c' => modules.dump_cfg = true,
                     't' => modules.tdce = true,
                     'l' => modules.lvn = true,
+                    'd' => modules.dom = true,
                     _ => unreachable!(),
                 }
             }
@@ -46,6 +48,7 @@ impl FromStr for Modules {
                 "c" | "cfg" => modules.dump_cfg = true,
                 "t" | "tdce" => modules.tdce = true,
                 "l" | "lvn" => modules.lvn = true,
+                "d" | "dom" => modules.dom = true,
 
                 "reaching" | "dfa:reaching" | "dfa:reaching-definitions" => {
                     if modules.dfa.is_some() {
