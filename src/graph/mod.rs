@@ -10,3 +10,5 @@
 
 mod algorithms;
 mod dom;
+
+pub use dom::Dominators;
