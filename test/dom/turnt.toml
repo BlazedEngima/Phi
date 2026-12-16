@@ -1,11 +1,11 @@
 [envs.dom]
 command = "bril2json < {filename} | cargo run --release -- -m dom"
-output."dom.json" = "-"
+output."dom.out" = "-"
 
 [envs.front]
 command = "bril2json < {filename} | cargo run --release -- -m dom-frontier"
-output."front.json" = "-"
+output."front.out" = "-"
 
 [envs.tree]
 command = "bril2json < {filename} | cargo run --release -- -m dom-tree"
-output."tree.json" = "-"
+output."tree.out" = "-"
