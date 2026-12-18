@@ -9,6 +9,8 @@ use bril_rs::{Code, EffectOps, Instruction, Program};
 
 // TODO: wtf, make this shit better
 
+// TODO: add proper entry block with no predecessors, needed in ssa
+
 pub struct CFGBuilder;
 
 impl CFGBuilder {
