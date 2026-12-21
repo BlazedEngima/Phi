@@ -1,7 +1,9 @@
+entry:
+  entry
 while.cond:
-  while.cond
+  while.cond, entry
 while.body:
-  while.body, while.cond
+  while.body, while.cond, entry
 while.finish:
-  while.finish, while.cond
+  while.finish, while.cond, entry
 

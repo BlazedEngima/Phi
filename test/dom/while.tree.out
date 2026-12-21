@@ -1,3 +1,5 @@
+entry:
+  while.cond
 while.cond:
   while.body, while.finish
 while.body:
