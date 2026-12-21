@@ -8,7 +8,7 @@ use std::{
 
 use crate::{
     analyses::core::DataFlowResult,
-    ir::{BasicBlock, BlockId},
+    ir::{BasicBlock, BlockId, FunctionCFG},
 };
 
 /// Used to define a type as an element of a data flow analysis
@@ -40,8 +40,8 @@ pub trait DataFlowDirection {
     /// Backward: IN facts.
     fn fact_dependency<D: DataFlowDomain>(result: &DataFlowResult<D>) -> &[D];
 
-    /// Determines the initial order in which basic blocks are inserted
-    /// into the worklist.
+    /// Determines the order in which basic blocks are initially processed.
+    /// This affects convergence performance, not the resulting fixed point.
     ///
     /// Forward: Entry-to-exit order.
     /// Backward: Exit-to-entry order.
@@ -68,7 +68,15 @@ pub trait DataFlowDomain: Eq + Clone + PartialEq + Display + Debug + Default {
 pub trait DataFlowAnalysisTrait<D: DataFlowDirection>: Debug + Clone + Copy {
     type Domain: DataFlowDomain;
 
-    fn init(&self) -> Self::Domain;
+    /// Initializes the dataflow artifacts for a basic block.
+    fn initial(&self, _func: &FunctionCFG) -> Self::Domain {
+        Self::Domain::default()
+    }
+
+    /// Returns the boundary condition for a block, if one exists.
+    fn boundary(&self, _func: &FunctionCFG, _block: &BasicBlock) -> Option<Self::Domain> {
+        None
+    }
 
     fn transfer(&self, curr_block: &BasicBlock, input: &Self::Domain) -> Self::Domain;
 }

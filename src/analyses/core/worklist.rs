@@ -14,10 +14,12 @@ use crate::{
 
 /// Iterative fixed-point solver shared by every analysis.
 ///
-/// Direction-specific behaviour lives in [`DataFlowDirection`], so the loop
-/// reads the same for forward and backward problems: merge the facts from
-/// `sources`, apply the transfer function, and requeue `targets` when the
-/// propagated fact changed.
+/// Direction-specific behavior lives in [`DataFlowDirection`], while
+/// analysis-specific initialization and transfer semantics live in
+/// [`DataFlowAnalysisTrait`], so the loop reads the same for forward
+/// and backward problems: merge the facts from `sources`, apply the
+/// transfer function, and requeue `targets` when the propagated fact
+/// changed.
 pub struct WorkList;
 
 impl WorkList {
@@ -49,7 +51,7 @@ impl WorkList {
         // Membership set so a block sits in the queue at most once at a time.
         let mut queued = HashSet::default();
 
-        Self::init(func, analysis, &mut result, &mut worklist, &mut queued);
+        let initial = Self::init(func, analysis, &mut result, &mut worklist, &mut queued);
 
         // Terminates because domains are finite-height lattices, transfer functions
         // are monotone, and `merge` only moves facts in one direction.
@@ -63,7 +65,7 @@ impl WorkList {
             // Calculate:
             // Direction::Forward => IN[B]
             // Direction::Bakcward => OUT[B]
-            let source = Self::merge(&result, analysis, block);
+            let source = Self::merge(&result, analysis, func, block, &initial);
 
             // Calculate with the transfer function:
             // Direction::Forward => OUT[B]
@@ -83,29 +85,33 @@ impl WorkList {
         result
     }
 
-    /// Initialize the in and out artifacts for the results and the worklist
+    /// Initialize the fact vectors and worklist.
     fn init<T, D>(
         func: &FunctionCFG,
         analysis: &T,
         result: &mut DataFlowResult<T::Domain>,
         worklist: &mut VecDeque<BlockId>,
         queued: &mut HashSet<BlockId>,
-    ) where
+    ) -> T::Domain
+    where
         D: DataFlowDirection,
         T: DataFlowAnalysisTrait<D>,
     {
-        // Seeding in flow order means most facts are already settled when a block is
-        // first visited. Every slot receives the same initial value, so the iteration
-        // order does not matter for indexing the fact vectors by block id.
+        let initial = analysis.initial(func);
+
+        // Always initialize fact vectors in forward order to match
+        // BlockIds in FunctionCFG with those in DataFlowResult
+        for _ in func.get_blocks() {
+            result.in_facts.push(initial.clone());
+            result.out_facts.push(initial.clone());
+        }
+
         for block in D::initial_worklist_order(func.get_blocks()) {
-            let init = analysis.init();
-
-            result.in_facts.push(init.clone());
-            result.out_facts.push(init);
-
             worklist.push_back(block.id());
             queued.insert(block.id());
         }
+
+        initial
     }
 
     /// Merge all neighbors of a block depending on direction
@@ -117,23 +123,29 @@ impl WorkList {
     fn merge<T, D>(
         result: &DataFlowResult<T::Domain>,
         analysis: &T,
+        func: &FunctionCFG,
         block: &BasicBlock,
+        initial: &T::Domain,
     ) -> T::Domain
     where
         D: DataFlowDirection,
         T: DataFlowAnalysisTrait<D>,
     {
-        // Starting the fold from `init()` is only correct when `init()` is the
-        // identity of `merge` (empty set for union). A must-analysis built on
-        // intersection needs a "top" start value instead;
-        // See `AvailableExpressions::merge`.
-        let mut input = analysis.init();
-        let facts = D::fact_dependency(result);
+        if let Some(boundary) = analysis.boundary(func, block) {
+            return boundary;
+        }
 
-        for &neighbor in D::sources(block) {
-            if let Some(output) = facts.get(neighbor.index()) {
-                input.merge(output);
-            }
+        let facts = D::fact_dependency(result);
+        let mut sources = D::sources(block).iter();
+
+        let Some(&first) = sources.next() else {
+            return initial.clone();
+        };
+
+        let mut input = facts[first.index()].clone();
+
+        for &neighbor in sources {
+            input.merge(&facts[neighbor.index()]);
         }
 
         input
