@@ -16,11 +16,11 @@ pub struct Backward;
 /// Check [`DataFlowDirection`] for details
 impl DataFlowDirection for Forward {
     fn sources(block: &BasicBlock) -> &[BlockId] {
-        block.get_predecessors()
+        block.predecessors()
     }
 
     fn targets(block: &BasicBlock) -> &[BlockId] {
-        block.get_successors()
+        block.successors()
     }
 
     fn fact_dependency<D: DataFlowDomain>(result: &DataFlowResult<D>) -> &[D] {
@@ -50,11 +50,11 @@ impl DataFlowDirection for Forward {
 /// Check [`DataFlowDirection`] for details
 impl DataFlowDirection for Backward {
     fn sources(block: &BasicBlock) -> &[BlockId] {
-        block.get_successors()
+        block.successors()
     }
 
     fn targets(block: &BasicBlock) -> &[BlockId] {
-        block.get_predecessors()
+        block.predecessors()
     }
 
     fn fact_dependency<D: DataFlowDomain>(result: &DataFlowResult<D>) -> &[D] {

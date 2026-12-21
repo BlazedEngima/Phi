@@ -26,7 +26,7 @@ impl LocalValueNumbering {
     fn process_block(block: &mut BasicBlock) {
         let mut table = LVNTable::new();
 
-        for instr in block.get_instrs_mut() {
+        for instr in &mut block.instrs {
             Self::process_instruction(instr, &mut table);
         }
     }

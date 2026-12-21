@@ -157,7 +157,7 @@ impl DataFlowAnalysisTrait<Forward> for AvailableExpressionsAnalysis {
     fn transfer(&self, block: &BasicBlock, input: &Self::Domain) -> Self::Domain {
         let mut output = input.clone();
 
-        for instruction in block.get_instrs() {
+        for instruction in &block.instrs {
             // Generate the expression computed by this instruction.
             if let Some(expression) = Self::get_expression(instruction) {
                 output.expressions.insert(expression);

@@ -39,7 +39,7 @@ impl DataFlowAnalysisTrait<Forward> for ReachingDefinitionsAnalysis {
     fn transfer(&self, block: &BasicBlock, input: &Self::Domain) -> Self::Domain {
         let mut output = input.clone();
 
-        for (index, instruction) in block.get_instrs().iter().enumerate() {
+        for (index, instruction) in block.instrs.iter().enumerate() {
             let Some(variable) = Self::get_var_destination(instruction) else {
                 continue;
             };
@@ -49,7 +49,7 @@ impl DataFlowAnalysisTrait<Forward> for ReachingDefinitionsAnalysis {
 
             output.definitions.insert(Definition {
                 variable: variable.to_string(),
-                block_id: block.get_id(),
+                block_id: block.id(),
                 instruction_index: index,
             });
         }

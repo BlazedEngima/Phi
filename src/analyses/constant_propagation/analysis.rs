@@ -93,7 +93,7 @@ impl DataFlowAnalysisTrait<Forward> for ConstantPropagationAnalysis {
     fn transfer(&self, block: &BasicBlock, output: &Self::Domain) -> Self::Domain {
         let mut result = output.clone();
 
-        for instr in block.get_instrs() {
+        for instr in &block.instrs {
             let Some(dest) = Self::get_var_destination(instr) else {
                 continue;
             };

@@ -39,7 +39,7 @@ impl DataFlowAnalysisTrait<Forward> for DefinedVariablesAnalysis {
     fn transfer(&self, block: &BasicBlock, input: &Self::Domain) -> Self::Domain {
         let mut output = input.clone();
 
-        for instruction in block.get_instrs() {
+        for instruction in &block.instrs {
             if let Some(variable) = Self::get_var_destination(instruction) {
                 output.variables.insert(variable.into());
             }

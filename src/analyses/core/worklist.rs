@@ -91,8 +91,8 @@ impl WorkList {
             result.in_facts.push(init.clone());
             result.out_facts.push(init);
 
-            worklist.push_back(block.get_id());
-            queued.insert(block.get_id());
+            worklist.push_back(block.id());
+            queued.insert(block.id());
         }
     }
 

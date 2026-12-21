@@ -14,7 +14,7 @@ impl<D: Display> DataFlowResult<D> {
     pub fn print_with_header_names(&self, func_cfg: &FunctionCFG) {
         for (idx, input) in self.in_facts.iter().enumerate() {
             let output = &self.out_facts[idx];
-            if let Some(label) = func_cfg.get_label(&idx.into()) {
+            if let Some(label) = func_cfg.get_label(idx.into()) {
                 let name = &label.name;
                 println!("{name}:");
             } else {
