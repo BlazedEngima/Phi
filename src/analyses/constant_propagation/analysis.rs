@@ -14,7 +14,7 @@ use crate::{
         ops::FoldOperations,
         types::{ConstantType, ConstantValue},
     },
-    ir::BasicBlock,
+    ir::{BasicBlock, FunctionCFG, Graph},
 };
 
 #[derive(Default, Debug, Copy, Clone)]
@@ -35,9 +35,6 @@ impl ConstantPropagationAnalysis {
         }
     }
 
-    // NOTE: function arguments are never seeded into the map, so they read as
-    // `Undefined` here rather than `Overdefined`, and operations on them stay
-    // `Undefined`. Seed them in `init` if that distinction starts to matter.
     fn evaluate_operand(var: &str, domain: &ConstantMap) -> ConstantState {
         domain
             .variables
@@ -89,8 +86,20 @@ impl ConstantPropagationAnalysis {
 impl DataFlowAnalysisTrait<Forward> for ConstantPropagationAnalysis {
     type Domain = ConstantMap;
 
-    fn init(&self) -> Self::Domain {
-        ConstantMap::default()
+    fn boundary(&self, func: &FunctionCFG, block: &BasicBlock) -> Option<Self::Domain> {
+        if block.id() != func.entry() {
+            return None;
+        }
+
+        let mut initial = ConstantMap::default();
+
+        for arg in func.get_args() {
+            initial
+                .variables
+                .insert(Variable::from(arg.name.clone()), ConstantState::Overdefined);
+        }
+
+        Some(initial)
     }
 
     fn transfer(&self, block: &BasicBlock, output: &Self::Domain) -> Self::Domain {
