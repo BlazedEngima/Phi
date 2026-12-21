@@ -1,0 +1,6 @@
+entry:
+  in:  ∅
+  out: add(a, b)
+next:
+  in:  add(a, b)
+  out: add(a, b)

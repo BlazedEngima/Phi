@@ -1,0 +1,6 @@
+entry:
+  in:  ∅
+  out: a, b, x
+next:
+  in:  a, b, x
+  out: a, b, x, y

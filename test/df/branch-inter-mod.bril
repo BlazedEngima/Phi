@@ -1,0 +1,18 @@
+@main {
+.entry:
+  a: int = const 1;
+  b: int = const 2;
+  x: int = add a b;
+  br a .left .right;
+
+.left:
+  jmp .join;
+
+.right:
+  a: int = const 3;
+  jmp .join;
+
+.join:
+  y: int = add a b;
+  print y;
+}

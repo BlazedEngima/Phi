@@ -1,0 +1,12 @@
+entry:
+  in:  ∅
+  out: a, b, x
+left:
+  in:  a, b, x
+  out: a, b, x
+right:
+  in:  a, b, x
+  out: a, b, x
+join:
+  in:  a, b, x
+  out: a, b, x, y

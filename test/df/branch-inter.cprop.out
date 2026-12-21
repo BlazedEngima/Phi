@@ -1,0 +1,12 @@
+entry:
+  in:  ∅
+  out: a: 1, b: 2, x: 3
+left:
+  in:  a: 1, b: 2, x: 3
+  out: a: 1, b: 2, x: 3
+right:
+  in:  a: 1, b: 2, x: 3
+  out: a: 1, b: 2, x: 3
+join:
+  in:  a: 1, b: 2, x: 3
+  out: a: 1, b: 2, x: 3, y: 3

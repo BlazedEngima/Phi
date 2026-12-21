@@ -1,0 +1,12 @@
+entry:
+  in:  ∅
+  out: add(a, b)
+left:
+  in:  add(a, b)
+  out: add(a, b)
+right:
+  in:  add(a, b)
+  out: ∅
+join:
+  in:  ∅
+  out: add(a, b)

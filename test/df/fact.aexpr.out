@@ -5,8 +5,8 @@ header:
   in:  ∅
   out: gt(i, zero)
 body:
-  in:  ∅
+  in:  gt(i, zero)
   out: ∅
 end:
-  in:  ∅
-  out: ∅
+  in:  gt(i, zero)
+  out: gt(i, zero)

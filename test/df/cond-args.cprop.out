@@ -1,12 +1,12 @@
 BB0:
-  in:  ∅
-  out: a: 47, b: 42
+  in:  cond: ?
+  out: cond: ?, a: 47, b: 42
 left:
-  in:  a: 47, b: 42
-  out: a: 47, b: 1, c: 5
+  in:  cond: ?, a: 47, b: 42
+  out: cond: ?, a: 47, b: 1, c: 5
 right:
-  in:  a: 47, b: 42
-  out: a: 2, b: 42, c: 10
+  in:  cond: ?, a: 47, b: 42
+  out: cond: ?, a: 2, b: 42, c: 10
 end:
-  in:  a: ?, b: ?, c: ?
-  out: a: ?, b: ?, c: ?, d: ?
+  in:  cond: ?, a: ?, b: ?, c: ?
+  out: cond: ?, a: ?, b: ?, c: ?, d: ?
