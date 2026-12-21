@@ -74,6 +74,11 @@ impl FunctionCFG {
         self.labels.get(id.index())?.as_ref()
     }
 
+    #[must_use]
+    pub fn get_args(&self) -> &[Argument] {
+        &self.args
+    }
+
     /// Recomputes every successor and predecessor edge from the terminators.
     pub fn build_edges(&mut self) {
         let label_to_id = Self::label_index(&self.labels);
