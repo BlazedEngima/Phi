@@ -11,7 +11,7 @@ use crate::{
         },
     },
     common::types::{ConstantType, ConstantValue, Expression},
-    ir::BasicBlock,
+    ir::{BasicBlock, FunctionCFG, Graph},
 };
 
 #[derive(Default, Debug, Copy, Clone)]
@@ -21,6 +21,20 @@ impl AvailableExpressionsAnalysis {
     #[must_use]
     pub const fn new() -> Self {
         Self
+    }
+
+    fn universe(func: &FunctionCFG) -> AvailableExpressions {
+        let mut universe = AvailableExpressions::default();
+
+        for block in func.get_blocks() {
+            for instruction in &block.instrs {
+                if let Some(expression) = Self::get_expression(instruction) {
+                    universe.expressions.insert(expression);
+                }
+            }
+        }
+
+        universe
     }
 
     fn get_expression(instr: &Instruction) -> Option<SymbolicExpression> {
@@ -155,8 +169,12 @@ impl AvailableExpressionsAnalysis {
 impl DataFlowAnalysisTrait<Forward> for AvailableExpressionsAnalysis {
     type Domain = AvailableExpressions;
 
-    fn init(&self) -> Self::Domain {
-        AvailableExpressions::default()
+    fn initial(&self, func: &FunctionCFG) -> Self::Domain {
+        Self::universe(func)
+    }
+
+    fn boundary(&self, func: &FunctionCFG, block: &BasicBlock) -> Option<Self::Domain> {
+        (block.id() == func.entry()).then(AvailableExpressions::default)
     }
 
     fn transfer(&self, block: &BasicBlock, input: &Self::Domain) -> Self::Domain {
