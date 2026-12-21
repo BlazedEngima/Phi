@@ -4,12 +4,10 @@
 //! `jmp`/`br`/`ret`, then wires successor and predecessor edges.
 
 use crate::ir::{BasicBlock, BlockId, FunctionCFG, Label, ProgramCFG};
-use ahash::HashMap;
+use ahash::{HashMap, HashSet};
 use bril_rs::{Code, EffectOps, Instruction, Program};
 
 // TODO: wtf, make this shit better
-
-// TODO: add proper entry block with no predecessors, needed in ssa
 
 pub struct CFGBuilder;
 
@@ -31,13 +29,96 @@ impl CFGBuilder {
                 function.pos,
             );
 
-            Self::insert_code_blocks(&mut function_cfg, function.instrs, &mut label_to_block_id);
+            let normalized_code = Self::normalize_entry(function.instrs);
+            Self::insert_code_blocks(&mut function_cfg, normalized_code, &mut label_to_block_id);
             function_cfg.build_edges(&label_to_block_id);
 
             program_cfg.insert_function_cfg(function_cfg);
         }
 
         program_cfg
+    }
+
+    fn normalize_entry(mut code: Vec<Code>) -> Vec<Code> {
+        let entry_label: Vec<&str> = code
+            .iter()
+            .map_while(|c| match c {
+                Code::Label { label, .. } => Some(label.as_str()),
+                Code::Instruction(_) => None,
+            })
+            .collect();
+
+        let Some(&first) = entry_label.first() else {
+            return code;
+        };
+
+        let targets = Self::jump_targets(&code);
+        if !entry_label.iter().any(|label| targets.contains(label)) {
+            return code;
+        }
+
+        let first = first.to_owned();
+        let entry_label = Self::fresh_entry_label(&code);
+
+        code.splice(
+            0..0,
+            [
+                Code::Label {
+                    label: entry_label,
+                    pos: None,
+                },
+                Code::Instruction(Instruction::Effect {
+                    op: EffectOps::Jump,
+                    args: Vec::new(),
+                    funcs: Vec::new(),
+                    labels: vec![first],
+                    pos: None,
+                }),
+            ],
+        );
+
+        code
+    }
+
+    fn jump_targets(code: &[Code]) -> HashSet<&str> {
+        let mut targets = HashSet::default();
+
+        for item in code {
+            if let Code::Instruction(Instruction::Effect {
+                op: EffectOps::Jump | EffectOps::Branch,
+                labels,
+                ..
+            }) = item
+            {
+                targets.extend(labels.iter().map(String::as_str));
+            }
+        }
+
+        targets
+    }
+
+    fn fresh_entry_label(code: &[Code]) -> String {
+        let labels: HashSet<&str> = code
+            .iter()
+            .filter_map(|c| match c {
+                Code::Label { label, .. } => Some(label.as_str()),
+                Code::Instruction(_) => None,
+            })
+            .collect();
+
+        if !labels.contains("entry") {
+            return "entry".to_owned();
+        }
+
+        let mut n = 1;
+        loop {
+            let name = format!("entry{n}");
+            if !labels.contains(name.as_str()) {
+                return name;
+            }
+
+            n += 1;
+        }
     }
 
     fn insert_code_blocks(
