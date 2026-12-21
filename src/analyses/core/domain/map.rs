@@ -10,6 +10,12 @@ use indexmap::IndexMap;
 
 use crate::analyses::core::{DataFlowElement, DataFlowValue};
 
+/// Insertion-ordered storage for map-valued dataflow domains.
+///
+/// Ordering is retained for deterministic diagnostics and snapshot output; it
+/// does not affect the semantics of a domain's lattice operations. Individual
+/// analyses define what an absent key means (e.g. for constant propagation, it is
+/// `Undefined`).
 #[derive(Clone, PartialEq, Eq, Default)]
 pub struct DataFlowMap<K: DataFlowElement, V: DataFlowValue>(pub IndexMap<K, V>);
 

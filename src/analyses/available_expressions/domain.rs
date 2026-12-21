@@ -11,6 +11,9 @@ pub struct AvailableExpressions {
 }
 
 impl DataFlowDomain for AvailableExpressions {
+    /// Must-analysis join: retain only expressions present on both paths.
+    /// The solver initializes non-boundary blocks to the universe so repeated
+    /// intersections monotonically remove expressions until the fixed point.
     fn merge(&mut self, other: &Self) {
         self.expressions
             .retain(|expr| other.expressions.contains(expr));

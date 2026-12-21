@@ -86,6 +86,10 @@ impl ConstantPropagationAnalysis {
 impl DataFlowAnalysisTrait<Forward> for ConstantPropagationAnalysis {
     type Domain = ConstantMap;
 
+    /// Function arguments are live-in values: they exist at entry, but their
+    /// values are not known when this function is analyzed in isolation.
+    /// Marking them Overdefined prevents uses of arguments from being mistaken
+    /// for constants or for variables that have not yet been reached.
     fn boundary(&self, func: &FunctionCFG, block: &BasicBlock) -> Option<Self::Domain> {
         if block.id() != func.entry() {
             return None;

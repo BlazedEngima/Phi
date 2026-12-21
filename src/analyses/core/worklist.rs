@@ -99,13 +99,17 @@ impl WorkList {
     {
         let initial = analysis.initial(func);
 
-        // Always initialize fact vectors in forward order to match
-        // BlockIds in FunctionCFG with those in DataFlowResult
+        // Fact vectors are indexed directly by BlockId, and BlockIds are
+        // assigned in function layout order. Keep storage order independent
+        // of the direction-specific order used to schedule the first visits.
         for _ in func.get_blocks() {
             result.in_facts.push(initial.clone());
             result.out_facts.push(initial.clone());
         }
 
+        // Visiting every block once establishes facts even for disconnected
+        // regions; subsequent visits are driven only by changed dependencies.
+        // Forward analyses start near the entry, backward analyses near exits.
         for block in D::initial_worklist_order(func.get_blocks()) {
             worklist.push_back(block.id());
             queued.insert(block.id());
@@ -131,6 +135,9 @@ impl WorkList {
         D: DataFlowDirection,
         T: DataFlowAnalysisTrait<D>,
     {
+        // Boundary conditions describe the externally known state at a
+        // distinguished block. They are authoritative, rather than another
+        // predecessor contribution to be joined with a loop back-edge.
         if let Some(boundary) = analysis.boundary(func, block) {
             return boundary;
         }
@@ -138,6 +145,9 @@ impl WorkList {
         let facts = D::fact_dependency(result);
         let mut sources = D::sources(block).iter();
 
+        // Seed from the first real source instead of `initial`: the initial
+        // fact is not necessarily the identity element for this domain's join
+        // (intersection-based must analyses are the important counterexample).
         let Some(&first) = sources.next() else {
             return initial.clone();
         };
