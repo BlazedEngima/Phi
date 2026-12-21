@@ -14,6 +14,9 @@ pub struct Definition {
 
 impl DataFlowElement for Definition {}
 
+// Displays as the bare variable name because that is what the snapshots
+// print, so two definitions of one variable look identical in output even
+// though they are distinct set elements.
 impl Display for Definition {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         write!(f, "{}", self.variable)

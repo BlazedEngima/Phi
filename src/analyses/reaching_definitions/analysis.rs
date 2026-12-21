@@ -44,7 +44,8 @@ impl DataFlowAnalysisTrait<Forward> for ReachingDefinitionsAnalysis {
                 continue;
             };
 
-            // Kill all previous definitions of this variable.
+            // Kill, then generate, per instruction. Doing both in program order also
+            // handles several definitions of one variable inside a single block.
             output.definitions.retain(|def| def.variable != variable);
 
             output.definitions.insert(Definition {

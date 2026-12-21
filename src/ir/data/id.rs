@@ -5,6 +5,11 @@ use std::{
     ops::{Add, AddAssign, Deref, DerefMut, Sub},
 };
 
+/// Index of a block within its function's block vector.
+///
+/// Ids are positional, so they are only stable until blocks are inserted or
+/// removed. Anything cached by id (dominators, analysis results) must be
+/// recomputed after such a change.
 #[repr(transparent)]
 #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct BlockId(pub usize); // Block Id to index blocks in Vector

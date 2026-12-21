@@ -16,11 +16,17 @@ pub struct BasicBlock {
     id: BlockId,
     /// Instructions in execution order.
     pub instrs: Vec<Instruction>,
+    // Edge lists are `pub(super)` fields rather than accessor/setter pairs: only
+    // `FunctionCFG` may write them, which is what keeps them consistent with the
+    // block terminators.
     pub(super) successors: Vec<BlockId>,
     pub(super) predecessors: Vec<BlockId>,
 }
 
 impl BasicBlock {
+    /// Blocks are only created through `FunctionCFG::push_block`, which assigns
+    /// the id. That is why this is not public: a block with a wrong id would
+    /// silently corrupt every id-indexed table.
     pub(super) const fn new(id: BlockId, instrs: Vec<Instruction>) -> Self {
         Self {
             id,
@@ -47,6 +53,8 @@ impl BasicBlock {
 }
 
 /// Full debugging information of Block
+///
+/// The layout is asserted by the `test/cfg` snapshots; change it deliberately.
 impl Display for BasicBlock {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         writeln!(f, "  instructions:")?;

@@ -12,6 +12,18 @@ use crate::{
     transformations::lvn::{LVNExpression, LVNTable, ValueNumber},
 };
 
+/// Block-local value numbering: common-subexpression elimination, copy
+/// propagation and constant folding in a single forward pass.
+///
+/// The scope is deliberately one block. The table is rebuilt per block, so
+/// nothing is assumed about incoming values: a variable read before any local
+/// definition just gets a fresh opaque number.
+///
+/// Destinations are never renamed. When a variable is overwritten the table
+/// moves it to its new value number, so `get_repr_variable_from_vn` only ever
+/// returns variables that still hold the value. That invariant is what makes
+/// canonicalizing operands lazily sound without the textbook "rename every
+/// destination" step.
 pub struct LocalValueNumbering;
 
 impl LocalValueNumbering {
@@ -86,13 +98,16 @@ impl LocalValueNumbering {
             return;
         }
 
-        // Operations outside LVN's scope just get a value number.
+        // Calls, memory ops and the like may have side effects or read mutable
+        // state, so they are never candidates for reuse. They still get a fresh
+        // value number so later reads of `dest` are tracked correctly.
         if !Self::is_lvn_eligible(*op) {
             Self::assign_fresh_value_number(table, dest);
             return;
         }
 
-        // Attempt constant folding.
+        // Fold before CSE so a folded result shares the constant's value number and
+        // later identical constants deduplicate against it.
         if let Some(folded_constant) = Self::fold(*op, &arg_vns, table) {
             let vn = table.get_or_create_vn_from_constant(folded_constant.clone());
             *instr = Self::create_const_instruction(table, vn, &folded_constant, dest, pos.clone());
@@ -129,7 +144,9 @@ impl LocalValueNumbering {
         }
     }
 
-    // Value Number based optimizations
+    // Self-comparison needs only value-number equality, so it fires even when the
+    // operand is unknown (`eq x x`). That is sound for integers; if float
+    // comparisons are ever routed here, `feq x x` must not fold because of NaN.
     fn fold_self_comparison(op: ValueOps, value_numbers: &[ValueNumber]) -> Option<ConstantValue> {
         let [lhs, rhs] = value_numbers else {
             return None;
@@ -150,6 +167,9 @@ impl LocalValueNumbering {
         })
     }
 
+    /// Folds only when the result is a constant regardless of the unknown operand
+    /// (`and false x`, `or true x`). Identities like `and true x` fall through to
+    /// `None` because their result is `x`, not a constant.
     fn fold_boolean_identity(
         op: ValueOps,
         operands: &[Option<&ConstantValue>],
@@ -219,6 +239,8 @@ impl LocalValueNumbering {
             unreachable!()
         };
 
+        // `id` is a copy: give `dest` the source's value number so later uses
+        // canonicalize through it, and materialize a `const` when the value is known.
         let source_vn = table.get_or_create_vn_from_variable(&args[0]);
 
         if let Some(constant) = table.get_constant_from_vn(source_vn).cloned() {
@@ -246,7 +268,10 @@ impl LocalValueNumbering {
             unreachable!()
         };
 
-        // Reduce the operation to an Id operation if another variable holds its result.
+        // Reduce the operation to an `id` if another variable holds the result.
+        // If none does (the earlier holder was overwritten) the instruction is left
+        // alone: recomputing is still correct because the operand value numbers are
+        // unchanged, and `dest` simply rejoins the value below.
         if let Some(var) = table.get_variable_from_vn_except(existing_vn, dest) {
             *op = ValueOps::Id;
 
@@ -292,6 +317,9 @@ impl LocalValueNumbering {
         }
     }
 
+    /// Only operations whose result cannot depend on operand order. `sub`, `div`
+    /// and the ordered comparisons are excluded: sorting their operands would
+    /// make `a - b` and `b - a` collide.
     const fn is_commutative(op: ValueOps) -> bool {
         matches!(
             op,
@@ -299,6 +327,8 @@ impl LocalValueNumbering {
         )
     }
 
+    /// Also registers `dest` under the constant's value number, so the table
+    /// stays in sync with the instruction that replaces the original one.
     fn create_const_instruction(
         table: &mut LVNTable,
         vn: impl Into<ValueNumber>,
@@ -321,6 +351,8 @@ impl LocalValueNumbering {
         match literal {
             Literal::Int(i) => ConstantType::Int(*i),
             Literal::Bool(b) => ConstantType::Bool(*b),
+            // Stored as raw bits so constants can be hashed and compared exactly: this
+            // keeps 0.0 and -0.0 distinct and makes NaN equal to itself.
             Literal::Float(f) => ConstantType::Float(f.to_bits()),
             Literal::Char(c) => ConstantType::Char(*c),
         }

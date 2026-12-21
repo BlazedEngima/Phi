@@ -1,4 +1,9 @@
 //! Entry normalization: the entry block must not be a jump target.
+//!
+//! This is the LLVM/MLIR convention. SSA construction has to place the initial
+//! definitions of arguments (and `undef`s) on the function-entry edge, and a
+//! loop header that is also the entry has no block to hold them. Enforcing
+//! the invariant once here lets every later pass assume it.
 
 use ahash::HashSet;
 use bril_rs::{Code, EffectOps, Instruction};
@@ -10,6 +15,10 @@ pub fn normalize_entry(mut code: Vec<Code>) -> Vec<Code> {
         return code;
     };
 
+    // Prepend a label and a jump instead of renumbering afterwards.
+    // BlockSplitter::split() assigns ids positionally, so this flows
+    // through the normal path with no special cases, and the explicit
+    // `jmp` keeps the block non-empty (the splitter drops empty blocks).
     let entry = fresh_label(&code);
     code.splice(
         0..0,

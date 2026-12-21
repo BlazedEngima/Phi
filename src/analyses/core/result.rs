@@ -5,12 +5,16 @@ use std::fmt::{Display, Formatter, Result};
 
 use crate::ir::FunctionCFG;
 
+/// Per-block IN/OUT facts, indexed by `BlockId`. Both vectors always have one
+/// entry per block.
 pub struct DataFlowResult<D: Display> {
     pub in_facts: Vec<D>,
     pub out_facts: Vec<D>,
 }
 
 impl<D: Display> DataFlowResult<D> {
+    /// Prints with source labels when present so the output matches the
+    /// `test/df` snapshots; unlabeled blocks print as `BB{n}`.
     pub fn print_with_header_names(&self, func_cfg: &FunctionCFG) {
         for (idx, input) in self.in_facts.iter().enumerate() {
             let output = &self.out_facts[idx];

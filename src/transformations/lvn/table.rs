@@ -9,6 +9,12 @@ use crate::{
     transformations::lvn::{LVNExpression, ValueNumber},
 };
 
+/// Bookkeeping for local value numbering.
+///
+/// A value number identifies "the same runtime value" within one block.
+/// Variables map to numbers many-to-one, and each number remembers which
+/// variables currently hold it so a redundant computation can be rewritten
+/// into a copy.
 #[derive(Debug)]
 pub struct LVNTable {
     next_value_number: ValueNumber,
@@ -16,12 +22,16 @@ pub struct LVNTable {
     // Variable Name -> Value Number
     variable_numbers_map: HashMap<String, ValueNumber>,
 
+    // Never invalidated on overwrite: expressions are keyed by operand value
+    // numbers, not names, so they stay correct after a variable is reassigned.
     // Expression -> Value Number produced by that expression
     expression_numbers_map: HashMap<LVNExpression, ValueNumber>,
 
     // Constant -> Value Number
     constant_numbers_map: HashMap<ConstantValue, ValueNumber>,
 
+    // Insertion-ordered so the representative (first holder) is deterministic,
+    // which keeps optimizer output stable for the snapshot tests.
     // Value Number -> Variables currently holding that value
     value_numbers_map: HashMap<ValueNumber, IndexSet<String>>,
 

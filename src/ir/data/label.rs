@@ -26,6 +26,9 @@ impl Debug for Label {
     }
 }
 
+// Hash only the name: `position` is source metadata and must not affect map
+// identity. This stays consistent with the derived `Eq` because equal labels
+// always have equal names.
 impl Hash for Label {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.name.hash(state);

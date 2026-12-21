@@ -6,6 +6,10 @@ use std::fmt::{Debug, Display, Formatter, Result};
 
 use crate::ir::FunctionCFG;
 
+/// Every function of a program lowered to its own CFG.
+///
+/// Functions are analysed and transformed independently: no inter-procedural
+/// edges are modelled, so calls are opaque effects to every pass.
 #[derive(Default, Clone)]
 pub struct ProgramCFG {
     functions: Vec<FunctionCFG>,

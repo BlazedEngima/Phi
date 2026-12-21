@@ -22,6 +22,9 @@ use crate::{
     ir::ProgramCFG,
 };
 
+/// Enum dispatch rather than `dyn`: `DataFlowAnalysisTrait` is generic over
+/// the flow direction, so it is not usable as an object, and the set of
+/// analyses is closed anyway.
 #[derive(Debug, Clone)]
 pub enum DFAPass {
     ReachingDefinitions(ReachingDefinitionsAnalysis),

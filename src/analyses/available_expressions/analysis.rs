@@ -56,6 +56,12 @@ impl AvailableExpressionsAnalysis {
         }
     }
 
+    /// Operations whose result depends only on their operands, so two identical
+    /// expressions are interchangeable. Loads and calls are excluded because
+    /// memory can change between them.
+    ///
+    /// `Get` reads SSA shadow state rather than just its operands, so
+    /// identical `get`s are not the same value.
     const fn is_pure_operation(op: ValueOps) -> bool {
         matches!(
             op,
@@ -89,7 +95,6 @@ impl AvailableExpressionsAnalysis {
                 | ValueOps::Cge
                 | ValueOps::Char2int
                 | ValueOps::Int2char
-                | ValueOps::Get
         )
     }
 
@@ -163,7 +168,8 @@ impl DataFlowAnalysisTrait<Forward> for AvailableExpressionsAnalysis {
                 output.expressions.insert(expression);
             }
 
-            // Kill expressions containing the assigned variable.
+            // Kill after generating: `x = add x 1` must not leave `add(x, 1)` available,
+            // because that `x` now refers to the new value.
             if let Some(variable) = Self::get_var_destination(instruction) {
                 let variable = Variable::from(variable);
                 output

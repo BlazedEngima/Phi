@@ -32,6 +32,9 @@ impl CFGBuilder {
             function.pos,
         );
 
+        // Order matters: normalization may prepend a label and a jump, splitting then
+        // consumes labels to name blocks, and edges can only be resolved once every
+        // block has its final id.
         let code = entry::normalize_entry(function.instrs);
         let mut cfg = split::BlockSplitter::new(cfg).split(code);
         cfg.build_edges();

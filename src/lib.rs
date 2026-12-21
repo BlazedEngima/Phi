@@ -6,7 +6,7 @@
 //! - [`ir`]: the control-flow graph representation and its construction.
 //! - [`graph`]: structural algorithms over the CFG (traversals, dominators, frontiers).
 //! - [`analyses`]: dataflow analyses built on a generic worklist framework.
-//! - [`transformations`]: passes that rewrite the CFG (LVN, TDCE).
+//! - [`transformations`]: passes that rewrite or change the program/CFG (SSA, LVN, TDCE).
 //! - [`parser`]: command-line module selection.
 
 pub mod analyses;

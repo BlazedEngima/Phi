@@ -46,6 +46,8 @@ impl DataFlowAnalysisTrait<Backward> for LiveVariablesAnalysis {
     fn transfer(&self, block: &BasicBlock, output: &Self::Domain) -> Self::Domain {
         let mut input = output.clone();
 
+        // Walk backwards and remove the definition before adding the uses, so
+        // `x = add x 1` correctly leaves `x` live on entry.
         for instruction in block.instrs.iter().rev() {
             if let Some(variable) = Self::get_var_destination(instruction) {
                 input.variables.swap_remove(variable);

@@ -10,6 +10,12 @@ use bril_rs::{Argument, Code, EffectOps, Function, Instruction, Position, Type};
 
 use crate::ir::{BasicBlock, BlockId, Graph, Label};
 
+/// The CFG of one function: blocks in layout order plus their labels.
+///
+/// Edges are stored on the blocks but owned here, and they are derived data.
+/// A pass that changes a terminator's targets or the set of blocks must call
+/// [`build_edges`](Self::build_edges) afterwards; a pass that only edits
+/// non-terminator instructions does not need to.
 #[derive(Default, Clone)]
 pub struct FunctionCFG {
     name: String,
@@ -18,8 +24,9 @@ pub struct FunctionCFG {
     pos: Option<Position>,
     /// Blocks in layout order. A block's id is its index.
     blocks: Vec<BasicBlock>,
+    /// A parallel vector keyed by id: ids are indices, so the
+    /// lookup is direct and the two collections cannot drift apart.
     /// `labels[i]` is the source label of `blocks[i]`, if it has one.
-    /// Always the same length as `blocks`.
     labels: Vec<Option<Label>>,
 }
 
@@ -79,6 +86,8 @@ impl FunctionCFG {
         self.link_predecessors();
     }
 
+    /// Built on demand instead of stored: it is only needed while wiring edges,
+    /// and a cached copy would go stale whenever blocks change.
     fn label_index(labels: &[Option<Label>]) -> HashMap<&str, BlockId> {
         labels
             .iter()
@@ -99,6 +108,8 @@ impl FunctionCFG {
             .last()
             .expect("Instruction vector in Block should not be empty");
 
+        // Clear-and-refill (rather than reassign) keeps the allocation across
+        // repeated `build_edges` calls.
         block.successors.clear();
 
         match Flow::of(last) {
@@ -107,9 +118,12 @@ impl FunctionCFG {
                     .successors
                     .extend(labels.iter().map(|label| resolve(label, label_to_id)));
             }
+
             Flow::Fallthrough if idx + 1 < num_blocks => {
                 block.successors.push(BlockId(idx + 1));
             }
+
+            // The last block falling through has no successor: the function just ends.
             Flow::Fallthrough | Flow::Exit => {}
         }
     }
@@ -139,6 +153,10 @@ impl FunctionCFG {
 }
 
 /// Where control goes after a block's last instruction.
+///
+/// Classified once so `fill_successors` reads as a table. This is the only
+/// place that knows which opcodes affect control flow; keep it in sync with
+/// `is_terminator` in the builder, which decides where blocks end.
 enum Flow<'a> {
     /// Jumps or branches to these labels.
     Targets(&'a [String]),
@@ -165,6 +183,9 @@ impl Flow<'_> {
     }
 }
 
+/// A jump to an unknown label is malformed input rather than a recoverable
+/// state, so this panics and names the label to make the bad program easy to
+/// find.
 fn resolve(label: &str, label_to_id: &HashMap<&str, BlockId>) -> BlockId {
     label_to_id
         .get(label)
@@ -191,6 +212,9 @@ impl Debug for FunctionCFG {
 }
 
 /// Graphviz representation of Function for visualization
+///
+/// Node names are quoted because Bril labels may contain dots (`while.cond`),
+/// which are not valid bare DOT identifiers.
 impl Display for FunctionCFG {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         writeln!(f, "digraph {} {{", self.name)?;
@@ -219,6 +243,11 @@ impl Display for FunctionCFG {
     }
 }
 
+/// Lowers back to Bril's flat instruction list.
+///
+/// Labels are re-emitted from the label table, so fall-through blocks stay
+/// anonymous and the output only gains labels the program already had (plus
+/// the `entry` block from the builder, if one was needed).
 impl From<FunctionCFG> for Function {
     fn from(cfg: FunctionCFG) -> Self {
         let FunctionCFG {
@@ -257,6 +286,8 @@ impl From<FunctionCFG> for Function {
 }
 
 impl Graph for FunctionCFG {
+    // Always block 0. The builder guarantees nothing jumps back to it, so passes
+    // may place entry-only code (argument setup, `undef`s) at the end of this block.
     fn entry(&self) -> BlockId {
         BlockId(0)
     }

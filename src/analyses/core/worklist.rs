@@ -12,6 +12,12 @@ use crate::{
     ir::{BasicBlock, BlockId, FunctionCFG, ProgramCFG},
 };
 
+/// Iterative fixed-point solver shared by every analysis.
+///
+/// Direction-specific behaviour lives in [`DataFlowDirection`], so the loop
+/// reads the same for forward and backward problems: merge the facts from
+/// `sources`, apply the transfer function, and requeue `targets` when the
+/// propagated fact changed.
 pub struct WorkList;
 
 impl WorkList {
@@ -40,10 +46,13 @@ impl WorkList {
         };
 
         let mut worklist = VecDeque::new();
+        // Membership set so a block sits in the queue at most once at a time.
         let mut queued = HashSet::default();
 
         Self::init(func, analysis, &mut result, &mut worklist, &mut queued);
 
+        // Terminates because domains are finite-height lattices, transfer functions
+        // are monotone, and `merge` only moves facts in one direction.
         while let Some(block_id) = worklist.pop_front() {
             queued.remove(&block_id);
 
@@ -85,6 +94,9 @@ impl WorkList {
         D: DataFlowDirection,
         T: DataFlowAnalysisTrait<D>,
     {
+        // Seeding in flow order means most facts are already settled when a block is
+        // first visited. Every slot receives the same initial value, so the iteration
+        // order does not matter for indexing the fact vectors by block id.
         for block in D::initial_worklist_order(func.get_blocks()) {
             let init = analysis.init();
 
@@ -111,6 +123,10 @@ impl WorkList {
         D: DataFlowDirection,
         T: DataFlowAnalysisTrait<D>,
     {
+        // Starting the fold from `init()` is only correct when `init()` is the
+        // identity of `merge` (empty set for union). A must-analysis built on
+        // intersection needs a "top" start value instead;
+        // See `AvailableExpressions::merge`.
         let mut input = analysis.init();
         let facts = D::fact_dependency(result);
 

@@ -32,10 +32,14 @@ impl FoldOperations {
         let result = match op {
             ValueOps::Add | ValueOps::Sub | ValueOps::Mul | ValueOps::Div => {
                 let val = match op {
+                    // Wrapping rather than panicking: folding must never crash the compiler on
+                    // a program that overflows at runtime.
                     ValueOps::Add => lhs.wrapping_add(rhs),
                     ValueOps::Sub => lhs.wrapping_sub(rhs),
                     ValueOps::Mul => lhs.wrapping_mul(rhs),
                     ValueOps::Div => {
+                        // Leave division by zero for runtime so the program still traps where the
+                        // source says it does.
                         if rhs == 0 {
                             return None;
                         }

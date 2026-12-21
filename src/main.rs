@@ -55,16 +55,9 @@ fn main() -> Result<(), Whatever> {
     }
 
     // Optimizations
-    // Local Value Numbering
-    if opts.modules.lvn {
-        LocalValueNumbering::run(&mut cfg);
-    }
-
-    // Total Dead Code Elimination
-    if opts.modules.tdce {
-        DeadCodeElimination::run(&mut cfg);
-    }
-
+    // Analyses and dominance dumps print and exit, so they inspect the program
+    // *before* any requested optimizations. In a real optimization pass, these
+    // will not exit.
     // Dataflow analysis
     if let Some(analysis) = opts.modules.dfa {
         analysis.run(&cfg);
@@ -75,6 +68,18 @@ fn main() -> Result<(), Whatever> {
     if let Some(dom) = opts.modules.dom {
         dom.run(&cfg);
         return Ok(());
+    }
+
+    // LVN runs before TDCE: it leaves `id` copies and now-unused constants
+    // behind, which TDCE then removes.
+    // Local Value Numbering
+    if opts.modules.lvn {
+        LocalValueNumbering::run(&mut cfg);
+    }
+
+    // Total Dead Code Elimination
+    if opts.modules.tdce {
+        DeadCodeElimination::run(&mut cfg);
     }
 
     let optimized_program: Program = cfg.into();

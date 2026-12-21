@@ -1,4 +1,8 @@
 //! Splits a function's instruction stream into basic blocks.
+//!
+//! A block ends at a terminator (`jmp`/`br`/`ret`) or where a label begins the
+//! next one. Labels are attached to the block they precede and live in the
+//! CFG's label table, not in the instruction list.
 
 use bril_rs::{Code, EffectOps, Instruction, Position};
 
@@ -61,6 +65,9 @@ impl BlockSplitter {
     }
 }
 
+/// Must agree with `Flow::of` in `ir/data/function.rs`: ending a block at exactly
+/// these instructions is what lets `build_edges` read a block's control flow
+/// off its last instruction alone.
 const fn is_terminator(instr: &Instruction) -> bool {
     matches!(
         instr,

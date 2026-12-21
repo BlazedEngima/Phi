@@ -32,6 +32,11 @@ pub fn preorder<G: Graph>(graph: &G) -> Vec<BlockId> {
 }
 
 /// DFS in postorder
+///
+/// Iterative rather than recursive so deep CFGs cannot overflow the call
+/// stack. Successors are pushed in reverse so they are visited in source
+/// order, which keeps reverse postorder (and therefore dominator output
+/// order) deterministic.
 pub fn postorder<G: Graph>(graph: &G) -> Vec<BlockId> {
     let mut visited = HashSet::new();
     let mut res = Vec::with_capacity(graph.num_blocks());

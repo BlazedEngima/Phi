@@ -35,6 +35,9 @@ impl ConstantPropagationAnalysis {
         }
     }
 
+    // NOTE: function arguments are never seeded into the map, so they read as
+    // `Undefined` here rather than `Overdefined`, and operations on them stay
+    // `Undefined`. Seed them in `init` if that distinction starts to matter.
     fn evaluate_operand(var: &str, domain: &ConstantMap) -> ConstantState {
         domain
             .variables
