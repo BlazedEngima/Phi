@@ -4,18 +4,10 @@
 //! keeping successor and predecessor edges consistent. Algorithms that
 //! compute facts about the graph belong in [`crate::analyses`].
 
-mod block;
 mod builder;
-mod function;
-mod id;
-mod label;
-mod program;
+mod data;
 mod traits;
 
-pub use block::BasicBlock;
 pub use builder::CFGBuilder;
-pub use function::FunctionCFG;
-pub use id::BlockId;
-pub use label::Label;
-pub use program::ProgramCFG;
+pub use data::{BasicBlock, BlockId, FunctionCFG, Label, ProgramCFG};
 pub(crate) use traits::Graph;
