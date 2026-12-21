@@ -32,10 +32,6 @@ impl ReachingDefinitionsAnalysis {
 impl DataFlowAnalysisTrait<Forward> for ReachingDefinitionsAnalysis {
     type Domain = ReachingDefinitions;
 
-    fn init(&self) -> Self::Domain {
-        ReachingDefinitions::default()
-    }
-
     fn transfer(&self, block: &BasicBlock, input: &Self::Domain) -> Self::Domain {
         let mut output = input.clone();
 

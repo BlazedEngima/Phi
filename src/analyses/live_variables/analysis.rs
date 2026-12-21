@@ -39,10 +39,6 @@ impl LiveVariablesAnalysis {
 impl DataFlowAnalysisTrait<Backward> for LiveVariablesAnalysis {
     type Domain = LiveVariables;
 
-    fn init(&self) -> Self::Domain {
-        LiveVariables::default()
-    }
-
     fn transfer(&self, block: &BasicBlock, output: &Self::Domain) -> Self::Domain {
         let mut input = output.clone();
 

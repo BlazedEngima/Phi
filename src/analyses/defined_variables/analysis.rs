@@ -32,10 +32,6 @@ impl DefinedVariablesAnalysis {
 impl DataFlowAnalysisTrait<Forward> for DefinedVariablesAnalysis {
     type Domain = DefinedVariables;
 
-    fn init(&self) -> Self::Domain {
-        DefinedVariables::default()
-    }
-
     fn transfer(&self, block: &BasicBlock, input: &Self::Domain) -> Self::Domain {
         let mut output = input.clone();
 
